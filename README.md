@@ -1,10 +1,12 @@
 # Nolentra
 
-Nolentra is a planned cloud service for developers who need to understand unfamiliar GitHub repositories. The goal is to let a team ask a question like “Where does this application check workspace membership?” and get an explanation that points to the relevant files and lines at a specific commit.
+Nolentra is a repository intelligence platform in development for developers who need to understand unfamiliar GitHub repositories. The goal is to let a team ask a question like “Where does this application check workspace membership?” and get an explanation that points to the relevant files and lines at a specific commit.
 
 ## Project status
 
-Nolentra is in the planning stage. This repository currently contains the project overview and license. The first planned milestone covers sign-in, workspace membership, and checks that each user can access only their workspace’s resources.
+The first implementation supports registration, sign-in, session renewal and logout, workspace creation, and workspace-scoped repository metadata reads. A separate interactive sample demonstrates the intended repository Q&A experience with synthetic data. Live GitHub installation, repository indexing, and model inference are upcoming milestones.
+
+Run the web app, API, and database with the [local development instructions](docs/operations/local.md). See the [architecture](ARCHITECTURE.md), [decision register](DECISIONS.md), and [delivery tasks](TASKS.md).
 
 ## Planned workflow
 
