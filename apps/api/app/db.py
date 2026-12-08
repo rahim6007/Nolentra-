@@ -16,6 +16,7 @@ class Settings(BaseSettings):
         env_file=Path(__file__).resolve().parents[3] / ".env", extra="ignore"
     )
     database_url: SecretStr
+    github_webhook_secret: SecretStr | None = None
     app_origin: str
 
     @field_validator("app_origin")

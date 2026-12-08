@@ -14,3 +14,8 @@ The proposed callback and webhook URLs are reserved for Phase 2. Webhook deliver
 5. Verify webhook HMAC over raw bytes before parsing. Deduplicate accepted delivery IDs transactionally, revoke access on installation suspension/deletion, and reconcile changes before serving stale data.
 
 The integration requires a dedicated installation, approved HTTPS callback host, server-only app credentials and a webhook signing secret. Do not store token values or callback parameters in logs.
+
+The webhook endpoint accepts signed `ping` deliveries when the API has a server-only
+`GITHUB_WEBHOOK_SECRET`. It checks HMAC-SHA256 over the raw body and returns 204.
+Repeated pings have no side effects. Other signed event types receive 501 until
+installation lifecycle processing is available. Keep staging delivery disabled until then.

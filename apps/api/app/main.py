@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from . import auth, workspaces
+from . import auth, github_webhooks, workspaces
 from .db import engine, settings
 
 
@@ -20,6 +20,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="Nolentra API", version="0.1.0", lifespan=lifespan)
+app.include_router(github_webhooks.router)
 app.include_router(auth.router)
 app.include_router(workspaces.router)
 
@@ -31,6 +32,7 @@ async def boundary(
     request_id = secrets.token_hex(8)
     if (
         request.method not in {"GET", "HEAD", "OPTIONS"}
+        and (request.method, request.url.path) != ("POST", github_webhooks.PATH)
         and request.headers.get("origin") != settings.app_origin
     ):
         response: Response = JSONResponse({"detail": "invalid_origin"}, status_code=403)
