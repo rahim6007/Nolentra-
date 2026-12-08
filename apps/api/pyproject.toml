@@ -1,0 +1,15 @@
+[project]
+name = "nolentra-api"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["fastapi>=0.115,<1", "uvicorn>=0.32,<1", "sqlalchemy[asyncio]>=2.0,<2.1", "asyncpg>=0.30,<1", "alembic>=1.14,<2", "argon2-cffi>=23,<27", "pydantic-settings>=2.7,<3","email-validator>=2,<3"]
+[dependency-groups]
+dev = ["pytest>=8,<10", "httpx>=0.27,<1", "ruff>=0.9,<1", "mypy>=1.14,<2"]
+[tool.pytest.ini_options]
+pythonpath = ["."]
+[tool.ruff]
+line-length = 100
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["app"]
