@@ -1,0 +1,1413 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nolentra · Repository workbench</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #111319;
+        --panel: #191c24;
+        --edge: #313540;
+        --text: #f3f4fa;
+        --muted: #b3b9ca;
+        --a: #b4b2ff;
+        --ice: #9bd6ff;
+        --mono: "IBM Plex Mono", ui-monospace, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          15px/1.5 Inter,
+          "Segoe UI",
+          Arial,
+          sans-serif;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+        color: inherit;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid var(--ice);
+        outline-offset: 3px;
+      }
+      button {
+        background: none;
+        border: 0;
+      }
+      button:hover {
+        filter: brightness(1.2);
+      }
+      header {
+        height: 68px;
+        padding: 0 4vw;
+        border-bottom: 1px solid var(--edge);
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        background: #161820;
+      }
+      header strong {
+        font-size: 23px;
+        letter-spacing: -1.4px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .mark {
+        width: 28px;
+        height: 28px;
+        background: #b4b2ff;
+        clip-path: polygon(
+          0 100%,
+          0 30%,
+          22% 0,
+          22% 43%,
+          67% 0,
+          100% 0,
+          100% 68%,
+          77% 100%,
+          77% 54%,
+          31% 100%
+        );
+      }
+      .switch {
+        border-left: 1px solid #474956;
+        padding-left: 24px;
+        color: #d5d8e5;
+      }
+      .tag {
+        font: 12px var(--mono);
+        color: #c6c8de;
+        background: #292c3a;
+        border: 1px solid #424653;
+        border-radius: 5px;
+        padding: 5px 9px;
+        margin-left: auto;
+      }
+      .avatar,
+      .tile {
+        display: grid;
+        place-items: center;
+        border: 1px solid #635e95;
+        color: #d4ccff;
+        background: #393553;
+        font-weight: 700;
+        border-radius: 9px;
+      }
+      .avatar {
+        width: 32px;
+        height: 32px;
+        font-size: 12px;
+      }
+      .tile {
+        width: 44px;
+        height: 44px;
+        font: 24px var(--mono);
+      }
+      main {
+        width: min(1240px, 92%);
+        margin: 28px auto 50px;
+      }
+      small,
+      .mono,
+      code {
+        font-family: var(--mono);
+      }
+      small,
+      .dim,
+      .sub {
+        color: var(--muted);
+      }
+      small {
+        font-size: 12px;
+      }
+      .head,
+      .row,
+      .split {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .head {
+        margin: 19px 0 8px;
+      }
+      .head h1 {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(32px, 3.4vw, 50px);
+        letter-spacing: -0.055em;
+        line-height: 1.08;
+      }
+      h2 {
+        font-size: 21px;
+        letter-spacing: -0.035em;
+        margin: 0;
+      }
+      p {
+        margin: 8px 0;
+      }
+      .meta {
+        font: 13px var(--mono);
+        color: var(--muted);
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .fresh {
+        color: #a5dfbe;
+      }
+      .primary,
+      .secondary {
+        padding: 10px 16px;
+        border-radius: 7px;
+        font-weight: 650;
+        min-height: 42px;
+      }
+      .primary {
+        background: #c1bafe;
+        color: #17142a;
+      }
+      .secondary {
+        background: #262933;
+        border: 1px solid var(--edge);
+      }
+      .r {
+        margin-left: auto;
+      }
+      nav {
+        display: flex;
+        gap: 22px;
+        border-bottom: 1px solid var(--edge);
+        margin: 24px 0;
+      }
+      nav button {
+        padding: 11px 1px;
+        color: var(--muted);
+        border-bottom: 2px solid transparent;
+      }
+      nav .on {
+        color: var(--text);
+        border-color: var(--a);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.72fr) minmax(295px, 1fr);
+        gap: 18px;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--edge);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .pad {
+        padding: 22px;
+      }
+      .split {
+        justify-content: space-between;
+      }
+      .map {
+        background: linear-gradient(120deg, #24243e, #1d243f 75%, #212841);
+        position: relative;
+      }
+      .map:after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: radial-gradient(#b1bafa36 0.8px, transparent 0.9px);
+        background-size: 16px 16px;
+      }
+      .map > * {
+        position: relative;
+        z-index: 1;
+      }
+      .graph {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      .legend {
+        font: 12px var(--mono);
+        padding: 0 22px 18px;
+        color: #c4c7df;
+      }
+      .dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--a);
+        margin: 0 6px 0 14px;
+      }
+      .dot:first-child {
+        margin-left: 0;
+      }
+      .blue {
+        background: var(--ice);
+      }
+      .ask {
+        background: #252332;
+        border-color: #484059;
+        display: flex;
+        flex-direction: column;
+      }
+      .star {
+        color: #c5b7ff;
+        font-size: 23px;
+      }
+      .question {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+        padding: 13px 12px;
+        margin-top: 8px;
+        background: #302d40;
+        border: 1px solid #494357;
+        border-radius: 7px;
+        font-size: 14px;
+        gap: 6px;
+      }
+      .question span {
+        color: #c8b4ff;
+      }
+      .ask p {
+        font-size: 14px;
+        margin: 8px 0 15px;
+      }
+      .bottom {
+        margin-top: 18px;
+      }
+      .entry {
+        width: 100%;
+        text-align: left;
+        display: flex;
+        gap: 11px;
+        align-items: center;
+        border-top: 1px solid var(--edge);
+        padding: 13px 20px;
+        font-family: var(--mono);
+        font-size: 13px;
+      }
+      .entry:hover {
+        background: #222530;
+      }
+      .entry i {
+        color: var(--a);
+        font-style: normal;
+      }
+      .entry .dim {
+        margin-left: auto;
+        font: 12px var(--mono);
+      }
+      .bar {
+        height: 9px;
+        background: #75b9f6;
+        border-radius: 6px;
+        display: flex;
+        overflow: hidden;
+        margin: 23px 0 12px;
+      }
+      .bar b {
+        background: #9b8bec;
+        width: 44.444%;
+      }
+      .bar em {
+        background: #679cbc;
+        width: 33.333%;
+      }
+      .bar i {
+        background: #d2bc89;
+        width: 22.223%;
+      }
+      .key {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 7px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .content {
+        max-width: 810px;
+      }
+      .content h2 {
+        margin-bottom: 16px;
+      }
+      .answer {
+        font-size: 18px;
+        max-width: 65ch;
+      }
+      .cite {
+        color: #c4bcff;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .code {
+        font: 14px/2 var(--mono);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        color: #d5dbef;
+      }
+      .code span {
+        color: #9d9db5;
+        user-select: none;
+      }
+      .form {
+        max-width: 470px;
+        margin: 70px auto;
+      }
+      .form label {
+        display: block;
+        margin: 16px 0;
+      }
+      .form input {
+        width: 100%;
+        border-radius: 7px;
+        border: 1px solid #53576b;
+        background: #14161d;
+        color: white;
+        padding: 10px 12px;
+        margin: 6px 0;
+      }
+      .form .primary {
+        margin-top: 8px;
+      }
+      .tools {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .sub {
+        font-size: 14px;
+      }
+      footer {
+        margin-top: 20px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      button[hidden] {
+        display: none;
+      }
+      @media (max-width: 800px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .ask {
+          order: 0;
+        }
+        header {
+          padding: 0 4%;
+          gap: 12px;
+        }
+        .switch {
+          padding-left: 12px;
+        }
+        .pad {
+          padding: 17px;
+        }
+        .head {
+          flex-wrap: wrap;
+        }
+        main {
+          width: 94%;
+          margin-top: 18px;
+        }
+        .head .primary {
+          margin-left: 0;
+        }
+        .avatar {
+          display: none;
+        }
+        .head h1 {
+          font-size: 33px;
+        }
+        .entry {
+          padding: 12px;
+          font-size: 12px;
+        }
+        .graph text {
+          font-weight: 600;
+        }
+        .tag {
+          font-size: 10px;
+        }
+        .form {
+          margin: 28px auto;
+        }
+        .tile {
+          width: 36px;
+          height: 36px;
+        }
+      }
+      :root {
+        --muted: #c0c5d3;
+        --mono: "IBM Plex Mono", ui-monospace, monospace;
+      }
+      body {
+        font-size: 16px;
+      }
+      main {
+        margin-top: 24px;
+      }
+      .account {
+        margin-left: auto;
+        position: relative;
+      }
+      .account summary {
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        list-style: none;
+        border-radius: 50%;
+        background: #44405c;
+        border: 1px solid #756f95;
+        color: #f9f6ff;
+        font-weight: 700;
+        width: 42px;
+        height: 42px;
+      }
+      .account summary::-webkit-details-marker {
+        display: none;
+      }
+      .account .popup {
+        position: absolute;
+        right: 0;
+        top: 49px;
+        z-index: 5;
+        background: #252833;
+        border: 1px solid #505563;
+        border-radius: 9px;
+        padding: 8px;
+        min-width: 170px;
+      }
+      .popup button {
+        width: 100%;
+        text-align: left;
+        padding: 10px;
+      }
+      .switch {
+        min-height: 44px;
+      }
+      .banner {
+        padding: 0 0 17px;
+        border-bottom: 1px solid var(--edge);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .banner .mono,
+      .meta,
+      small,
+      .legend,
+      .key {
+        font-size: 14px;
+      }
+      .tabs {
+        margin: 7px 0 22px;
+      }
+      .hero {
+        background: linear-gradient(115deg, #29263f, #222333 70%);
+        border: 1px solid #504866;
+        padding: clamp(20px, 3vw, 38px);
+        border-radius: 14px;
+      }
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(30px, 3.6vw, 48px);
+        letter-spacing: -0.05em;
+      }
+      .hero .sub {
+        margin: 7px 0 20px;
+        color: #d2ccdf;
+        font-size: 16px;
+      }
+      .compose {
+        display: flex;
+        gap: 10px;
+        background: #16171f;
+        border: 1px solid #777087;
+        border-radius: 10px;
+        padding: 8px;
+      }
+      .compose:focus-within {
+        outline: 2px solid var(--a);
+      }
+      .compose input {
+        background: transparent;
+        color: white;
+        border: 0;
+        flex: 1;
+        min-width: 0;
+        padding: 8px 12px;
+        font-size: 17px;
+      }
+      .compose input::placeholder {
+        color: #b6b5c6;
+      }
+      .chips {
+        margin-top: 15px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip {
+        border-radius: 18px;
+        background: #343244;
+        border: 1px solid #514d64;
+        padding: 7px 13px;
+        text-align: left;
+        font-size: 14px;
+      }
+      .minor {
+        display: grid;
+        grid-template-columns: minmax(0, 1.7fr) minmax(265px, 1fr);
+        gap: 18px;
+        margin-top: 20px;
+      }
+      .card small {
+        font-size: 14px;
+      }
+      .diagram {
+        position: relative;
+        height: 150px;
+        margin: 3px 18px;
+      }
+      .edges {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .node {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        white-space: nowrap;
+        font: 15px var(--mono);
+        padding: 9px 10px;
+        border: 1px solid #938cae;
+        border-radius: 7px;
+        background: #373446;
+      }
+      .node:nth-of-type(1) {
+        left: 18%;
+        top: 50%;
+      }
+      .node:nth-of-type(2) {
+        left: 78%;
+        top: 23%;
+        border-color: #b9a5f4;
+      }
+      .node:nth-of-type(3) {
+        left: 78%;
+        top: 77%;
+        border-color: #90c6e8;
+      }
+      .legend {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+      .legend b {
+        display: inline-block;
+        width: 23px;
+        vertical-align: middle;
+        margin-right: 6px;
+        border-top: 3px solid #c3b1ff;
+      }
+      .legend .dash {
+        border-top: 3px dashed #9bd6ff;
+      }
+      .bar {
+        margin: 17px 0;
+        height: 11px;
+      }
+      .key {
+        margin: 9px 0;
+      }
+      .sw {
+        width: 11px;
+        height: 11px;
+        display: inline-block;
+        margin-right: 9px;
+        border-radius: 2px;
+      }
+      .surface {
+        margin-top: 20px;
+      }
+      .evidence {
+        display: grid;
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+        gap: 16px;
+        margin: 18px 0;
+      }
+      .evidence h2 {
+        line-height: 1.2;
+        font-size: 24px;
+      }
+      .claim {
+        font-size: 17px;
+        line-height: 1.65;
+      }
+      .ref {
+        border-radius: 4px;
+        color: #d7ceff;
+        border: 1px solid #726a93;
+        line-height: 1.45;
+        margin-left: 4px;
+        font-size: 14px;
+      }
+      .ref[aria-pressed="true"] {
+        background: #564973;
+        color: white;
+      }
+      .viewer {
+        min-width: 0;
+      }
+      .viewer h2 {
+        font: 600 18px var(--mono);
+        margin: 10px 0;
+      }
+      .lines {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .lines li {
+        display: grid;
+        grid-template-columns: 30px minmax(0, 1fr);
+        padding: 6px 12px;
+        border-left: 3px solid transparent;
+        gap: 6px;
+      }
+      .lines .hl {
+        background: #363046;
+        border-left-color: #c8b6ff;
+      }
+      .lines code {
+        font: 15px/1.6 var(--mono);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .num {
+        font: 14px/1.7 var(--mono);
+        color: #c6c4d5;
+      }
+      .kw {
+        color: #ccb3ff;
+      }
+      .fn {
+        color: #9dd5ff;
+      }
+      .tree {
+        display: grid;
+        grid-template-columns: 205px minmax(0, 1fr);
+        gap: 16px;
+      }
+      .tree button {
+        display: block;
+        font: 15px var(--mono);
+        padding: 8px;
+        margin: 0 0 2px 14px;
+        border-radius: 5px;
+      }
+      .tree button[aria-current="true"] {
+        background: #40394e;
+      }
+      .tree .dir {
+        margin: 10px 0 0;
+        font: 14px var(--mono);
+        color: #d2cedd;
+      }
+      .state {
+        border-left: 4px solid var(--a);
+      }
+      .state p {
+        color: var(--muted);
+        margin: 8px 0 16px;
+      }
+      progress {
+        width: 100%;
+        height: 18px;
+        accent-color: #b8a5ee;
+      }
+      .reviewmsg {
+        max-width: 650px;
+      }
+      .reviewmsg label {
+        display: block;
+        margin: 14px 0;
+      }
+      button,
+      input {
+        scroll-margin: 18px;
+      }
+      header [hidden] {
+        display: none;
+      }
+      @media (max-width: 800px) {
+        .minor,
+        .evidence,
+        .tree {
+          grid-template-columns: 1fr;
+        }
+        .compose {
+          gap: 3px;
+        }
+        .compose input {
+          padding: 6px;
+          font-size: 16px;
+        }
+        .compose .primary {
+          padding: 8px 12px;
+        }
+        .banner {
+          display: block;
+        }
+        .meta {
+          margin-top: 6px;
+        }
+        .legend {
+          gap: 10px;
+        }
+        .diagram {
+          margin: 0 4px;
+        }
+        .node {
+          font-size: 15px;
+          padding: 8px 7px;
+        }
+        .tree .dir,
+        .tree button {
+          display: inline-block;
+          margin: 4px;
+        }
+        .hero {
+          padding: 18px;
+        }
+        .head {
+          margin-top: 8px;
+        }
+        .chip {
+          font-size: 14px;
+        }
+        .surface {
+          margin-top: 14px;
+        }
+      }
+      .diagram {
+        display: grid;
+        grid-template-columns: max-content minmax(34px, 1fr) max-content;
+        grid-template-rows: 1fr 1fr;
+        align-items: center;
+        margin: 0 clamp(10px, 3vw, 52px);
+        height: 152px;
+      }
+      .edges {
+        position: static;
+        grid-area: 1 / 2 / 3 / 3;
+        height: 100%;
+      }
+      .diagram .node {
+        position: static;
+        transform: none;
+      }
+      .node:nth-of-type(1) {
+        grid-area: 1 / 1 / 3 / 2;
+      }
+      .node:nth-of-type(2) {
+        grid-area: 1 / 3;
+      }
+      .node:nth-of-type(3) {
+        grid-area: 2 / 3;
+      }
+      .entry .dim {
+        font-size: 14px;
+      }
+      .entry {
+        font-size: 15px;
+      }
+      .map > .diagram {
+        margin-bottom: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong><i class="mark" aria-hidden="true"></i>Nolentra</strong
+      ><button class="switch" data-go="spaces">Workspaces</button>
+      <details class="account">
+        <summary aria-label="Account menu">JD</summary>
+        <div class="popup"><button data-go="login">Sign out</button></div>
+      </details>
+    </header>
+    <div
+      style="background: #29263f; text-align: center; padding: 8px; color: #eee"
+    >
+      Interactive sample · Synthetic data only ·
+      <a href="/" style="color: #d6ccff">Return to Nolentra</a>
+    </div>
+    <main id="app" tabindex="-1"></main>
+    <script>
+      const files = [
+        [
+          "api/routes.py",
+          "API",
+          "async def list_projects(workspace, principal):",
+          "    await require_member(workspace, principal)",
+          "    return await projects.for_workspace(workspace.id)",
+        ],
+        [
+          "auth/members.py",
+          "Identity",
+          "async def require_member(workspace, principal):",
+          "    member = await memberships.find(workspace.id, principal.id)",
+          "    if member is None:",
+          "        raise AccessDenied()",
+        ],
+        [
+          "storage/projects.py",
+          "Storage",
+          "async def for_workspace(workspace_id):",
+          "    return await db.projects.filter(workspace_id=workspace_id)",
+        ],
+      ];
+      const topics = [
+        {
+          question: "Where is membership checked?",
+          claims: [
+            [
+              "The route calls require_member before it reads any projects.",
+              0,
+              2,
+              2,
+            ],
+            [
+              "The membership check looks up the workspace and principal together. A missing membership raises AccessDenied.",
+              1,
+              2,
+              4,
+            ],
+          ],
+        },
+        {
+          question: "How are projects loaded?",
+          claims: [
+            [
+              "The route passes the workspace ID to the project store.",
+              0,
+              3,
+              3,
+            ],
+            [
+              "The store filters the project query by that workspace ID.",
+              2,
+              1,
+              2,
+            ],
+          ],
+        },
+      ];
+      const el = document.getElementById("app");
+      const escapeText = (s) =>
+        String(s).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const btn = (label, dest, style = "secondary") =>
+        '<button class="' +
+        style +
+        '" data-go="' +
+        dest +
+        '">' +
+        label +
+        "</button>";
+      const workspaces = [{ name: "Northstar", indexed: true }];
+      let active = 0,
+        view = "overview",
+        question = "",
+        claims = [],
+        citation = 0,
+        file = 0,
+        timer,
+        failNext = false;
+      const ws = () => workspaces[active];
+      const revision = "7c3e91a";
+      function codePanel(i, range) {
+        const f = files[i];
+        const label = range ? "Cited lines " + lineLabel(range) : "Source file";
+        const tokens = (line) =>
+          escapeText(line).replace(
+            /\b(async|def|if|is|None|raise|return|await)\b|\b(\w+)(?=\()/g,
+            (v, kw) =>
+              '<span class="' + (kw ? "kw" : "fn") + '">' + v + "</span>",
+          );
+        return (
+          '<section class="card viewer" tabindex="-1" aria-label="Source code"><div class="pad"><small>' +
+          label +
+          " · " +
+          revision +
+          "</small><h2>" +
+          f[0] +
+          '</h2></div><ol class="lines">' +
+          f
+            .slice(2)
+            .map(
+              (line, n) =>
+                '<li class="' +
+                (range && n + 1 >= range[2] && n + 1 <= range[3] ? "hl" : "") +
+                '"><span class="num">' +
+                (n + 1) +
+                "</span><code>" +
+                tokens(line) +
+                "</code></li>",
+            )
+            .join("") +
+          '</ol><div style="height:15px"></div></section>'
+        );
+      }
+      function lineLabel(c) {
+        return "L" + c[2] + (c[2] === c[3] ? "" : "–" + c[3]);
+      }
+      function context() {
+        return (
+          '<div class="banner"><div class="mono">' +
+          escapeText(ws().name) +
+          '　/　<strong>platform-api</strong></div><div class="meta"><span>⑂ main</span><span>' +
+          revision +
+          '</span><span class="fresh">● Indexed</span></div></div><nav class="tabs" aria-label="Repository">' +
+          btn("Overview", "overview", view === "files" ? "" : "on") +
+          btn("Source files", "files", view === "files" ? "on" : "") +
+          "</nav>"
+        );
+      }
+      function composer() {
+        return (
+          '<section class="hero"><h1><label for="question">Ask Nolentra</label></h1><p class="sub">Explore platform-api with answers linked to the indexed code.</p><form class="compose" id="query"><input id="question" maxlength="500" autocomplete="off" required placeholder="Ask about this repository…" value="' +
+          escapeText(question) +
+          '"><button class="primary">Ask →</button></form><div class="chips">' +
+          topics
+            .map(
+              (t, i) =>
+                '<button class="chip" data-q="' +
+                i +
+                '">' +
+                t.question +
+                "</button>",
+            )
+            .join("") +
+          "</div></section>"
+        );
+      }
+      function moduleMap() {
+        return (
+          '<section class="card map"><div class="pad split"><h2>Module map</h2><small>3 files</small></div><div class="diagram"><svg class="edges" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 50H28 C48 50 46 25 66 25H98" stroke="#c3b1ff" fill="none" vector-effect="non-scaling-stroke" stroke-width="2"/><path d="M0 50H28 C48 50 46 75 66 75H98" stroke="#9bd6ff" stroke-dasharray="6 4" vector-effect="non-scaling-stroke" stroke-width="2" fill="none"/><path d="M92 21l6 4-6 4 M92 71l6 4-6 4" stroke="#f1ebff" fill="none" vector-effect="non-scaling-stroke" stroke-width="2"/></svg>' +
+          files
+            .map(
+              (f, i) =>
+                '<button class="node" data-file="' +
+                i +
+                '" aria-label="Open ' +
+                f[0] +
+                '">' +
+                f[0].split("/")[1] +
+                "</button>",
+            )
+            .join("") +
+          '</div><div class="legend"><span><b></b>Access check</span><span><b class="dash"></b>Data access</span></div></section>'
+        );
+      }
+      function details() {
+        const colors = ["#9b8bec", "#679cbc", "#d2bc89"],
+          order = [1, 0, 2];
+        return (
+          '<section class="card pad"><h2>Index details</h2><p class="dim">Python · 9 indexed lines</p><div class="bar" aria-hidden="true">' +
+          order
+            .map(
+              (i, j) =>
+                '<span style="flex:' +
+                (files[i].length - 2) +
+                ";background:" +
+                colors[j] +
+                '"></span>',
+            )
+            .join("") +
+          "</div>" +
+          order
+            .map(
+              (i, j) =>
+                '<div class="key"><span><i class="sw" style="background:' +
+                colors[j] +
+                '"></i>' +
+                files[i][1] +
+                "</span><span>" +
+                (files[i].length - 2) +
+                " lines</span></div>",
+            )
+            .join("") +
+          "</section>"
+        );
+      }
+      function evidence() {
+        const c = claims[citation];
+        return (
+          '<div class="evidence"><section class="card pad"><small>Answer · ' +
+          revision +
+          "</small><h2>" +
+          escapeText(question) +
+          "</h2>" +
+          claims
+            .map(
+              ([s, ...rest], i) =>
+                '<p class="claim">' +
+                escapeText(s) +
+                '<button class="ref" data-ref="' +
+                i +
+                '" aria-label="Citation ' +
+                (i + 1) +
+                ", " +
+                files[rest[0]][0] +
+                ", " +
+                lineLabel(claims[i]) +
+                '" aria-pressed="' +
+                (citation === i) +
+                '">[' +
+                (i + 1) +
+                "]</button></p>",
+            )
+            .join("") +
+          "</section>" +
+          codePanel(c[1], c) +
+          "</div>"
+        );
+      }
+      function tree() {
+        return (
+          '<div class="tree"><aside class="card pad"><h2>File tree</h2>' +
+          files
+            .map(
+              (f, i) =>
+                '<div class="dir">' +
+                f[0].split("/")[0] +
+                '/</div><button data-file="' +
+                i +
+                '" aria-current="' +
+                (i === file) +
+                '">' +
+                f[0].split("/")[1] +
+                "</button>",
+            )
+            .join("") +
+          "</aside>" +
+          codePanel(file, null) +
+          "</div>"
+        );
+      }
+      function render() {
+        const repoViews = [
+          "overview",
+          "files",
+          "loading",
+          "answer",
+          "none",
+          "error",
+        ];
+        let html = "";
+        if (repoViews.includes(view)) {
+          html = context();
+          if (view === "files") html += tree();
+          else {
+            html += composer();
+            if (view === "overview")
+              html +=
+                '<div class="minor">' + moduleMap() + details() + "</div>";
+            if (view === "answer") html += evidence();
+            const states = {
+              loading: [
+                "Searching this revision…",
+                "Looking for evidence in platform-api.",
+              ],
+              none: [
+                "No evidence found",
+                "The sample index has no supported answer to this question. Try a file name, a symbol, or one of the suggestions.",
+              ],
+              error: [
+                "Couldn’t retrieve evidence",
+                "Your question is still here. Try the request again.",
+              ],
+            };
+            if (states[view])
+              html +=
+                '<section class="card pad surface state" role="status"><h2>' +
+                states[view][0] +
+                "</h2><p>" +
+                states[view][1] +
+                "</p>" +
+                (view === "error"
+                  ? '<button class="secondary" data-retry>Retry question</button>'
+                  : "") +
+                "</section>";
+          }
+        } else if (view === "spaces") {
+          html =
+            '<h1>Your workspaces</h1><div class="card">' +
+            workspaces
+              .map(
+                (w, i) =>
+                  '<button class="entry" data-space="' +
+                  i +
+                  '">' +
+                  escapeText(w.name) +
+                  '<span class="dim">' +
+                  (w.indexed
+                    ? "1 repository"
+                    : w.phase != null
+                      ? "Indexing…"
+                      : "No repositories") +
+                  " →</span></button>",
+              )
+              .join("") +
+            "</div><p>" +
+            btn("Create workspace", "create", "primary") +
+            "</p>";
+        } else if (["empty", "connect", "indexing"].includes(view)) {
+          html =
+            "<small>" +
+            escapeText(ws().name) +
+            ' / Repositories</small><section class="card pad surface reviewmsg">';
+          if (view === "empty")
+            html +=
+              '<h1>No connected repositories</h1><p class="dim">Connect your first repository to start asking questions about its code.</p>' +
+              btn("Connect repository", "connect", "primary");
+          if (view === "connect")
+            html +=
+              '<h1>Connect repository</h1><p class="dim">Select a repository from the sample GitHub installation.</p><form id="connect"><label><input type="checkbox" required> platform-api · main</label><button class="primary">Connect and index</button></form>';
+          if (view === "indexing")
+            html +=
+              '<h1>Indexing platform-api</h1><p role="status">' +
+              [
+                "Reading repository tree",
+                "Indexing source files",
+                "Finalizing revision",
+              ][ws().phase] +
+              '</p><progress aria-label="Indexing progress" max="3" value="' +
+              (ws().phase + 1) +
+              '"></progress><p class="mono">' +
+              revision +
+              "</p>";
+          html += "</section>";
+        } else if (["create", "login", "signup"].includes(view)) {
+          const creating = view === "create";
+          html =
+            '<section class="card pad form"><small>Workspace access</small><h1>' +
+            {
+              create: "New workspace",
+              login: "Welcome back",
+              signup: "Create account",
+            }[view] +
+            '</h1><form id="accountForm">' +
+            (creating
+              ? '<label>Workspace name<input name="workspace" maxlength="32" required></label>'
+              : '<label>Sample email<input readonly value="jules@example.test"></label>') +
+            '<button class="primary">' +
+            (creating ? "Create workspace" : "Continue with sample account") +
+            "</button></form><p>" +
+            btn(
+              view === "login"
+                ? "Create an account"
+                : creating
+                  ? "Cancel"
+                  : "Sign in",
+              view === "login" ? "signup" : creating ? "spaces" : "login",
+            ) +
+            "</p></section>";
+        } else {
+          html =
+            '<section class="card pad form"><h1>' +
+            (view === "expired" ? "Session expired" : "Access unavailable") +
+            "</h1><p>" +
+            (view === "expired"
+              ? "Sign in to return to your workspace."
+              : "Choose a workspace where you are a member.") +
+            "</p>" +
+            btn(
+              view === "expired" ? "Sign in" : "Choose workspace",
+              view === "expired" ? "login" : "spaces",
+              "primary",
+            ) +
+            "</section>";
+        }
+        el.innerHTML = html;
+        const signedOut = ["login", "signup", "expired"].includes(view);
+        document.querySelector(".account").hidden = signedOut;
+        document.querySelector(".switch").hidden = signedOut;
+      }
+      function navigate(v) {
+        clearTimeout(timer);
+        view = v;
+        document.querySelector(".account").open = false;
+        render();
+        el.focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+      }
+      function findEvidence(s) {
+        const lower = s.toLowerCase();
+        if (/member|accessdenied/.test(lower)) return topics[0].claims;
+        if (
+          /load.*project|project.*load|for_workspace|list_projects/.test(lower)
+        )
+          return topics[1].claims;
+        for (const [i, f] of files.entries()) {
+          if (lower.includes(f[0].split("/")[1]))
+            return [
+              ["This file contains the following indexed definition.", i, 1, 1],
+            ];
+        }
+        return [];
+      }
+      function ask(s) {
+        question = s.trim();
+        if (!question) return;
+        citation = 0;
+        navigate("loading");
+        timer = setTimeout(() => {
+          if (failNext) {
+            failNext = false;
+            navigate("error");
+            return;
+          }
+          claims = findEvidence(question);
+          navigate(claims.length ? "answer" : "none");
+        }, 600);
+      }
+      function indexWorkspace() {
+        const w = ws();
+        w.phase = 0;
+        navigate("indexing");
+        function advance() {
+          w.phase++;
+          if (w.phase < 3) {
+            if (view === "indexing" && ws() === w) render();
+            setTimeout(advance, 850);
+            return;
+          }
+          delete w.phase;
+          w.indexed = true;
+          if (ws() === w && view === "indexing") {
+            question = "";
+            navigate("overview");
+          }
+        }
+        setTimeout(advance, 850);
+      }
+      document.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const f = e.target;
+        if (f.id === "query") {
+          const i = f.querySelector("input");
+          if (!i.value.trim()) {
+            i.value = "";
+            i.reportValidity();
+            return;
+          }
+          ask(i.value);
+        }
+        if (f.id === "connect") indexWorkspace();
+        if (f.id === "accountForm") {
+          if (view !== "create") {
+            navigate("spaces");
+            return;
+          }
+          const i = f.elements.workspace,
+            name = i.value.trim();
+          if (!name) {
+            i.value = "";
+            i.reportValidity();
+            return;
+          }
+          workspaces.push({ name, indexed: false });
+          active = workspaces.length - 1;
+          question = "";
+          navigate("empty");
+        }
+      });
+      document.addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) {
+          if (!e.target.closest(".account"))
+            document.querySelector(".account").open = false;
+          return;
+        }
+        const d = b.dataset;
+        if (d.go) {
+          if (d.go === "overview") question = "";
+          navigate(d.go);
+        } else if ("space" in d) {
+          active = Number(d.space);
+          question = "";
+          navigate(
+            ws().indexed
+              ? "overview"
+              : ws().phase != null
+                ? "indexing"
+                : "empty",
+          );
+        } else if ("q" in d) ask(topics[Number(d.q)].question);
+        else if ("retry" in d) ask(question);
+        else if ("file" in d) {
+          file = Number(d.file);
+          navigate("files");
+          document
+            .querySelector(".viewer")
+            .focus({ preventScroll: innerWidth > 800 });
+        } else if ("ref" in d) {
+          const draft = document.getElementById("question").value;
+          citation = Number(d.ref);
+          render();
+          document.getElementById("question").value = draft;
+          document
+            .querySelector(".viewer")
+            .focus({ preventScroll: innerWidth > 800 });
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && document.querySelector(".account").open) {
+          document.querySelector(".account").open = false;
+          document.querySelector(".account summary").focus();
+        }
+      });
+      const scenario = new URLSearchParams(location.search).get("scenario");
+      if (scenario === "error") {
+        failNext = true;
+        ask(topics[0].question);
+      } else if (scenario === "none") ask("How is billing reconciled?");
+      else if (["expired", "denied", "login"].includes(scenario))
+        navigate(scenario);
+      else render();
+    </script>
+  </body>
+</html>
